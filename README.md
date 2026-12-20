@@ -644,5 +644,3 @@ Worth knowing before production use (observed from the code, not from the run ab
 ---
 
 ## License
-
-Add a license of your choice (e.g. MIT) before publishing.
