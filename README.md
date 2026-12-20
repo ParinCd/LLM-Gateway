@@ -39,24 +39,26 @@ An OpenAI-compatible **reverse proxy for LLM providers**. Applications talk to o
 
 ```mermaid
 flowchart LR
-    Client([Client app<br/>Bearer team key]) --> GW
+    Client["Client app (Bearer team key)"] --> A
 
-    subgraph GW[FastAPI gateway]
-        direction TB
-        A[Auth] --> RL[Rate limiter]
-        RL --> B[Budget check]
-        B --> R[Fallback router]
-        R <--> CB[Circuit breakers<br/>in-memory]
+    subgraph GW["FastAPI gateway"]
+        A["Auth"] --> RL["Rate limiter"]
+        RL --> B["Budget check"]
+        B --> R["Fallback router"]
+        R <--> CB["Circuit breakers (in-memory)"]
+        R --> T["Telemetry"]
     end
 
-    RL <--> Redis[(Redis<br/>token buckets + spend)]
+    RL <--> Redis[("Redis: token buckets and spend")]
     B <--> Redis
-    R --> OAI[OpenAI]
-    R --> ANT[Anthropic]
-    R --> OLL[Ollama]
+    R --> OAI["OpenAI"]
+    R --> ANT["Anthropic"]
+    R --> OLL["Ollama"]
 
-    GW -- OTLP --> OTEL[OTel Collector] --> Jaeger[Jaeger UI]
-    GW -- /metrics --> Prom[Prometheus] --> Graf[Grafana]
+    T -->|OTLP| OTEL["OTel Collector"]
+    OTEL --> Jaeger["Jaeger UI"]
+    T -->|metrics| Prom["Prometheus"]
+    Prom --> Graf["Grafana"]
 ```
 
 Docker Compose brings up seven services: `gateway`, `redis`, `otel-collector`, `jaeger`, `prometheus`, `grafana`, plus an optional `ollama` container (`--profile ollama`).
@@ -153,8 +155,8 @@ For each target in the chain, in order:
 ```mermaid
 stateDiagram-v2
     [*] --> CLOSED
-    CLOSED --> OPEN: consecutive failures ≥ threshold (3)
-    OPEN --> HALF_OPEN: recovery window elapsed (30 s)
+    CLOSED --> OPEN: failures reach threshold
+    OPEN --> HALF_OPEN: recovery window elapsed
     HALF_OPEN --> CLOSED: probe succeeds
     HALF_OPEN --> OPEN: probe fails
 ```
