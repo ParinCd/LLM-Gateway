@@ -1,0 +1,29 @@
+# Estimated USD pricing per 1,000,000 tokens (input / output).
+# Update these figures to match your current provider contracts.
+
+default:
+  input_per_1m: 1.00
+  output_per_1m: 3.00
+
+models:
+  openai:
+    gpt-4o-mini:
+      input_per_1m: 0.15
+      output_per_1m: 0.60
+    gpt-4o:
+      input_per_1m: 2.50
+      output_per_1m: 10.00
+  anthropic:
+    claude-3-5-haiku-latest:
+      input_per_1m: 0.80
+      output_per_1m: 4.00
+    claude-3-5-sonnet-latest:
+      input_per_1m: 3.00
+      output_per_1m: 15.00
+  ollama:
+    llama3.2:3b:
+      input_per_1m: 0.00
+      output_per_1m: 0.00
+    llama3.1:8b:
+      input_per_1m: 0.00
+      output_per_1m: 0.00

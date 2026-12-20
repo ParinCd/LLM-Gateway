@@ -1,0 +1,49 @@
+# Per-team API keys, budgets, Redis token bucket limits, and provider failover chains.
+# Replace these demo API keys with strong secrets in production.
+
+teams:
+  - id: engineering
+    name: Platform Engineering
+    api_key: gw-eng-demo-key
+    daily_budget_usd: 25.00
+    monthly_budget_usd: 500.00
+    rate_limit:
+      capacity: 60          # Max burst tokens (requests)
+      refill_per_second: 1.0 # 60 requests / minute steady rate
+    fallback_chain:
+      - provider: openai
+        model: gpt-4o-mini
+      - provider: anthropic
+        model: claude-3-5-haiku-latest
+      - provider: ollama
+        model: qwen2.5:0.5b
+
+  - id: research
+    name: Applied Research
+    api_key: gw-eng-demo-key
+    daily_budget_usd: 100.00
+    monthly_budget_usd: 2000.00
+    rate_limit:
+      capacity: 120
+      refill_per_second: 2.0 # 120 requests / minute steady rate
+    fallback_chain:
+      - provider: anthropic
+        model: claude-3-5-sonnet-latest
+      - provider: openai
+        model: gpt-4o
+      - provider: ollama
+        model: qwen2.5:0.5b
+
+  - id: sandbox
+    name: Internal Sandbox
+    api_key: gw-eng-demo-key
+    daily_budget_usd: 2.00
+    monthly_budget_usd: 20.00
+    rate_limit:
+      capacity: 10
+      refill_per_second: 0.2 # 12 requests / minute steady rate
+    fallback_chain:
+      - provider: ollama
+        model: qwen2.5:0.5b
+      - provider: openai
+        model: gpt-4o-mini
